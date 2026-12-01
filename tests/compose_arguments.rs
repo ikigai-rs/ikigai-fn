@@ -71,7 +71,56 @@ fn a_named_template_parameter_reaches_compose() {
 /// The REPL routes named parameters using compose's real Meta contract.
 #[test]
 fn repl_supplies_a_named_template_parameter_to_compose() {
-    let engine = Engine::new(kernel());
+    // Remove this two-kernel bridge when ikigai-engine releases on core 0.5.
+    use ikigai_core_04 as old;
+
+    struct OldJsonRenderer;
+
+    impl old::MetaRenderer for OldJsonRenderer {
+        fn render(
+            &self,
+            description: &old::Description,
+            _target: &old::ReprType,
+        ) -> old::Result<old::Representation> {
+            Ok(old::Representation::new(
+                old::ReprType::new("application/json"),
+                serde_json::to_vec(description).unwrap(),
+            ))
+        }
+    }
+
+    let kernel = Arc::new(kernel());
+    let target = "urn:iki:fn:compose";
+    // Use compose’s actual Meta JSON, not a duplicate contract in the fixture.
+    let meta = issue(&kernel, Request::new(Verb::Meta, iri(target))).unwrap();
+    let description = serde_json::from_str(std::str::from_utf8(&meta.bytes).unwrap()).unwrap();
+    let proxy = old::AsyncFnEndpoint::new("compose", move |inv| {
+        let kernel = Arc::clone(&kernel);
+        Box::pin(async move {
+            let args = inv
+                .request
+                .args
+                .keys()
+                .map(|name| (name.as_str(), inv.inline_str(name).unwrap()))
+                .collect::<Vec<_>>();
+            let reply = kernel
+                .issue(
+                    source_request(target, &args),
+                    &ikigai_core::Capability::root(),
+                )
+                .await
+                .unwrap();
+            Ok(old::Representation::new(
+                old::ReprType::new("text/html").with_param("charset", "utf-8"),
+                String::from_utf8(reply.bytes).unwrap().into_bytes(),
+            ))
+        })
+    })
+    .with_description(description);
+    let engine = Engine::new(old::Kernel::with_meta_renderer(
+        Arc::new(old::EndpointSpace::new().bind(old::Exact::new(target), proxy)),
+        Arc::new(OldJsonRenderer),
+    ));
     let action = engine.eval("source urn:iki:fn:compose src=urn:file:param.txt min=6");
     let Action::Output(entry) = action else {
         panic!("expected the composed response");

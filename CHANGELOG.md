@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.13.0 (ledger #4625)
+
+- Moved to ikigai-core 0.5.7, which enables clean reuse by default. The public API now
+  uses core 0.5 types.
+
 ## 0.12.1 (ledger #4002)
 
 - Scan template markers in linear time. Finding the `}` that closes a `$a{`, `$r{`, `$h{` or
