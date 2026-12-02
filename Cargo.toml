@@ -40,10 +40,8 @@ html5ever = "0.40"
 pulldown-cmark = { version = "0.13.6", default-features = false }
 
 [dev-dependencies]
-# Exercise REPL routing against this module's Meta contract. Keep core 0.4 for ikigai-engine.
-ikigai-engine = "0.6.0"
-# Test-only bridge until ikigai-engine releases on core 0.5.
-ikigai-core-04 = { package = "ikigai-core", version = "0.4.3" }
+# Exercise REPL routing against this module's Meta contract.
+ikigai-engine = "0.8.0"
 futures = "0.3"
 # `tests/markdown.rs` holds rendered fragments to an actual XML parser.
 roxmltree = "0.20"
