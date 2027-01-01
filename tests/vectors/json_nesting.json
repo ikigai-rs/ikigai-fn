@@ -1,0 +1,28 @@
+{
+  "format": "Repeat open and close each count times around input (default count 0). Encode the result as UTF-8. Expect peak on success or error and, for too_deep, the first refused depth.",
+  "cases": [
+    {"name":"scalar", "input":"0", "limit":0, "peak":0},
+    {"name":"number with exponent", "input":" -1.23e+5\n", "limit":0, "peak":0},
+    {"name":"literal", "input":" true ", "limit":0, "peak":0},
+    {"name":"byte order mark", "input":"\ufeffnull", "limit":0, "peak":0},
+    {"name":"string scalar", "input":"\"[]\"", "limit":0, "peak":0},
+    {"name":"first container", "input":"{}", "limit":0, "error":"too_deep", "depth":1},
+    {"name":"deep array", "open":"[", "input":"0", "close":"]", "count":100000, "limit":256, "error":"too_deep", "depth":257},
+    {"name":"deep object", "open":"{\"k\":", "input":"null", "close":"}", "count":100000, "limit":100000, "peak":100000},
+    {"name":"object past limit", "open":"{\"k\":", "input":"null", "close":"}", "count":65, "limit":64, "error":"too_deep", "depth":65},
+    {"name":"mixed siblings", "input":"[{\"x\":[1]},[],{}]", "limit":3, "peak":3},
+    {"name":"mixed past limit", "input":"[{\"x\":[1]}]", "limit":2, "error":"too_deep", "depth":3},
+    {"name":"quoted brackets", "input":"{\"[[\":\"}][[{\"}", "limit":1, "peak":1},
+    {"name":"escaped quote", "input":"[\"a\\\"[[{\"]", "limit":1, "peak":1},
+    {"name":"escaped backslash", "input":"[\"\\\\\",[]]", "limit":1, "error":"too_deep", "depth":2},
+    {"name":"truncated object", "input":"{\"a\":[]", "limit":2, "error":"incomplete"},
+    {"name":"truncated array", "input":"[", "limit":1, "error":"incomplete"},
+    {"name":"truncated string", "input":"\"[[", "limit":0, "error":"incomplete"},
+    {"name":"trailing escape", "input":"\"abc\\", "limit":0, "error":"incomplete"},
+    {"name":"partial literal", "input":"tru", "limit":0, "error":"incomplete"},
+    {"name":"partial exponent", "input":"1e+", "limit":0, "error":"incomplete"},
+    {"name":"empty", "input":" \n", "limit":0, "error":"incomplete"},
+    {"name":"depth before truncation", "input":"[[[", "limit":1, "error":"too_deep", "depth":2},
+    {"name":"extra closer", "input":"[]]", "limit":1, "error":"unexpected_close"}
+  ]
+}

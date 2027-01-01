@@ -33,9 +33,10 @@ template](https://github.com/mgifford/ACCESSIBILITY.md) (MIT).
   `greet`, `echo`, `digest`).
 - **Aggregate counts, ratios and percentages** (`ikigai_fn::aggregate`): the shared floor
   is expressed in words, including when the figure appears as a string in JSON.
-- **Error messages** (`src/lib.rs`, `src/prefix.rs`): a marker that does not parse or does not
-  resolve, a template or source that is not text, an `each` source that is not a flat JSON array,
-  a `conditional` answer that is not a boolean, a refused prefix table.
+- **Error messages** (`src/lib.rs`, `src/prefix.rs`, `src/json.rs`): a marker that does not
+  parse or resolve, a template or source that is not text, an `each` source that is not a flat
+  JSON array, a `conditional` answer that is not a boolean, a refused prefix table, or JSON
+  that is incomplete, closes an unopened container or exceeds the nesting limit.
 
 Not this repository's: every template's markup, and the page a host serves it in.
 
