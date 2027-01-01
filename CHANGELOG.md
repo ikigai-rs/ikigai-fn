@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.13.1 (unreleased, ledger #4784)
+
+- Add `ikigai_fn::json::check_nesting` to check the depth of arrays and objects
+  before parsing JSON. It reports the first depth past the caller's limit and
+  rejects incomplete input.
+
 ## 0.13.0 (ledger #4625)
 
 - Moved to ikigai-core 0.5.7, which enables clean reuse by default. The public API now
